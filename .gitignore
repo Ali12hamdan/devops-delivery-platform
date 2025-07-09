@@ -1,0 +1,30 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.kubeconfig
+*.retry
+inventory.local.*
+*.tfvars
+*.tfvars.json
+*.tfstate*
+.terraform/
+*.tfplan
+crash*.log
+
+# Local builds and service data
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+build/
+data/
+*.sqlite*
+*.log
+.DS_Store
+.idea/
+.vscode/
