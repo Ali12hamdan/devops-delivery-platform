@@ -1,0 +1,56 @@
+<svg viewBox="0 0 960 207" xmlns="http://www.w3.org/2000/svg">
+  <title>Moscow skyline at sunset</title>
+  <defs>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#fff5c3"/><stop offset="1" stop-color="#ffce87"/>
+    </linearGradient>
+    <pattern id="windows" width="13" height="14" patternUnits="userSpaceOnUse">
+      <path d="M3 0v5" stroke="#fec585" stroke-width="3"/>
+    </pattern>
+    <g id="tower">
+      <path d="M-19 0v-65h5v-37l14-59 14 59v37h5V0z"/>
+      <path d="M-23-61h46m-40-40h34" stroke="currentColor" stroke-width="5"/>
+      <path d="M0-174l2 6 6 1-5 4 2 6-5-4-5 4 2-6-5-4 6-1z"/>
+      <circle cy="-82" r="10" fill="#feb77f"/>
+      <path d="M0-89v7l5 3" fill="none" stroke="#293049" stroke-width="2"/>
+      <path d="M-11-53h22v32h-22z" fill="url(#windows)"/>
+    </g>
+    <g id="dome">
+      <path d="M-12 0v-48c-15-17 8-20 12-36 4 16 27 19 12 36V0z"/>
+      <path d="M-16-46h32M0-80v-16m-4 5h8" stroke="currentColor" stroke-width="2"/>
+      <path d="M-5-40h10v26H-5z" fill="url(#windows)"/>
+    </g>
+    <path id="bird" d="M0 0q5-2 10 4 3-7 11-7" fill="none" stroke="#864953" stroke-width="2.3" stroke-linecap="round"/>
+    <path id="wall" d="M0 0v-38h5v6h6v-6h5v6h6v-6h5v6h6v-6h5v6h6v-6h5V0z"/>
+  </defs>
+  <circle cx="728" cy="106" r="82" fill="url(#sun)"/>
+  <g fill="#ffe2b7">
+    <path d="M68 85h140q-9-12-29-9-24-29-55-1-40-5-56 10M510 98h117q-19-14-36-8-28-26-52 2z"/>
+  </g>
+  <use href="#bird" x="420" y="46"/><use href="#bird" x="456" y="28"/><use href="#bird" x="474" y="57"/>
+  <path fill="#d47b6c" d="M0 99h44v30h22v-18h25v19h53V97h19v23h61v-18h66v29h53v-16h38v20h50v-31h30v24h30v-9h57v-12h24v30h60v-23h36v-14h28v19h62V88h30v32h21v-13h16v13h11V96h28v22h37V80h19v43h73v-14h33v98H0z"/>
+  <g color="#9d5360" fill="currentColor">
+    <path d="M0 138h134v-16h46v16h208v-16h38v16h74v-11h62v11h120v-12h78v12h200v69H0z"/>
+    <use href="#tower" transform="translate(82 164) scale(.64)"/>
+    <path d="M453 170v-38h17v-18h16V97h8V80h5l4-34 4 34h5v17h8v17h16v18h17v38z"/>
+    <use href="#tower" transform="translate(915 166) scale(.75)"/>
+  </g>
+  <g color="#583951" fill="currentColor">
+    <use href="#tower" transform="translate(314 184) scale(.8)"/>
+    <use href="#tower" transform="translate(587 183) scale(.65)"/>
+    <use href="#dome" transform="translate(760 174) scale(1.32)"/>
+    <use href="#dome" transform="translate(803 174) scale(1.65)"/>
+    <use href="#dome" transform="translate(847 174) scale(1.24)"/>
+    <path d="M0 164v-43h29v30h32v-14h39v21h248v-18h51v15h236v-19h50v24h201v-8h74v55H0z"/>
+  </g>
+  <g color="#1e293d" fill="currentColor">
+    <use href="#tower" transform="translate(221 185)"/>
+    <use href="#dome" transform="translate(780 187) scale(1.1)"/>
+    <use href="#dome" transform="translate(827 187) scale(.95)"/>
+    <use href="#dome" transform="translate(723 190) scale(.94)"/>
+    <path d="M0 174v-31h40v17h57v-12h27v24h208v-15h45v17h50v-6h191v-17h39v23h220v-21h52v-30h31v84H0z"/>
+    <use href="#wall" x="111" y="190"/><use href="#wall" x="160" y="190"/>
+    <use href="#wall" x="231" y="190"/><use href="#wall" x="280" y="190"/>
+    <path d="M28 166h44v20H28zm355 12h70v13h-70zm219-8h39v16h-39zm260 6h55v14h-55z" fill="url(#windows)"/>
+  </g>
+</svg>
