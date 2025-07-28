@@ -1,0 +1,4 @@
+Flask~=3.1.0
+gunicorn>=23,<28
+prometheus-client>=0.21,<1
+tzdata>=2025.1
