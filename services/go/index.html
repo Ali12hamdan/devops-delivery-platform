@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moscow time · Go</title>
+  <link rel="stylesheet" href="/assets/clock.css">
+  <script defer src="/assets/clock.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <span class="status">Go / net/http</span>
+      <span class="label">Europe / Moscow</span>
+    </header>
+    <article>
+      <h1>Moscow time</h1>
+      <time>{{ . }}</time>
+      <p>MSK &nbsp;·&nbsp; UTC +03:00</p>
+      <img src="/assets/moscow.svg" alt="">
+    </article>
+    <footer>
+      <span>Stateless service</span>
+      <nav aria-label="Service endpoints">
+        <a href="/api/time">Time API</a>
+        <a href="/metrics">Metrics</a>
+      </nav>
+    </footer>
+  </main>
+</body>
+</html>
