@@ -1,0 +1,12 @@
+**
+!web/
+!web/*
+!go/
+!go/go.mod
+!go/main.go
+!go/index.html
+!python/
+!python/app.py
+!python/requirements.txt
+!python/templates/
+!python/templates/*

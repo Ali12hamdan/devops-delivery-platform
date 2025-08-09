@@ -1,0 +1,30 @@
+PYTHON ?= python3
+VENV ?= .venv
+BIN := $(abspath $(VENV))/bin
+
+.PHONY: help setup test lint up smoke down
+help: ## Show available targets
+	@awk -F ':.*## ' '/^[a-z-]+:.*## / {printf "  %-15s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+
+setup: ## Install Python development dependencies locally
+	$(PYTHON) -m venv $(VENV)
+	$(BIN)/python -m pip install -q -r services/python/dev.txt
+
+test: ## Run Python tests and the Go race detector
+	cd services/python && $(BIN)/python -m pytest -q
+	cd services/go && go test -race ./...
+
+lint: ## Check Python, Go and the Compose manifest
+	$(BIN)/ruff check services/python scripts
+	$(BIN)/ruff format --check services/python scripts
+	cd services/go && test -z "$$(gofmt -l .)" && go vet ./...
+	docker compose config -q
+
+up: ## Build both clocks and wait for readiness
+	docker compose up --build --wait --wait-timeout 90
+
+smoke: ## Check the live HTTP contract on both ports
+	$(PYTHON) scripts/smoke.py
+
+down: ## Stop the local stack and retain the visit database
+	docker compose down
