@@ -1,0 +1,5 @@
+repository,team,permission
+clock-sandbox-app,clock-dev,push
+clock-sandbox-app,clock-ops,pull
+clock-sandbox-infra,clock-ops,push
+clock-sandbox-infra,clock-dev,pull

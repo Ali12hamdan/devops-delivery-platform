@@ -28,3 +28,12 @@ smoke: ## Check the live HTTP contract on both ports
 
 down: ## Stop the local stack and retain the visit database
 	docker compose down
+
+.PHONY: terraform
+terraform: ## Format-check, validate and mock-test each provider independently
+	terraform fmt -check -recursive infra/terraform
+	@set -e; for root in infra/terraform/*/; do \
+		terraform -chdir=$$root init -backend=false -input=false -lockfile=readonly && \
+		terraform -chdir=$$root validate && \
+		terraform -chdir=$$root test || exit 1; \
+	done
