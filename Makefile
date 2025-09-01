@@ -37,3 +37,7 @@ terraform: ## Format-check, validate and mock-test each provider independently
 		terraform -chdir=$$root validate && \
 		terraform -chdir=$$root test || exit 1; \
 	done
+
+.PHONY: ansible
+ansible: ## Parse the deployment play without connecting to any hosts
+	ansible-playbook -i infra/ansible/inventory/example.ini infra/ansible/site.yml --syntax-check

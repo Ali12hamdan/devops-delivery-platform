@@ -1,0 +1,9 @@
+---
+plugin: amazon.aws.aws_ec2
+regions: [us-east-1]
+filters:
+  instance-state-name: running
+  "tag:Project": moscow-clock
+hostnames: [private-ip-address]
+groups:
+  clock_hosts: tags.Project == 'moscow-clock'

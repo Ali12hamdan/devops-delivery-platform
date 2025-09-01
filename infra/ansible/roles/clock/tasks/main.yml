@@ -1,0 +1,44 @@
+---
+- name: Create the application directories
+  ansible.builtin.file:
+    path: "{{ clock_root }}/{{ item }}"
+    state: directory
+    mode: "0755"
+  loop: ["", services/go, services/python/templates, services/web]
+
+- name: Copy only the files needed to build the images
+  ansible.builtin.copy:
+    src: "{{ clock_source }}/{{ item }}"
+    dest: "{{ clock_root }}/{{ item }}"
+    mode: "0644"
+  loop:
+    - compose.yaml
+    - services/.dockerignore
+    - services/go/Dockerfile
+    - services/go/go.mod
+    - services/go/index.html
+    - services/go/main.go
+    - services/python/Dockerfile
+    - services/python/app.py
+    - services/python/requirements.txt
+    - services/python/templates/index.html
+    - services/web/clock.css
+    - services/web/clock.js
+    - services/web/moscow.svg
+  register: clock_files
+  when: not ansible_check_mode
+
+- name: Reconcile containers and wait for Docker health checks
+  ansible.builtin.command:
+    cmd: "docker compose up --wait --wait-timeout 90 {{ '--build' if clock_files.changed else '' }}"
+    chdir: "{{ clock_root }}"
+  register: clock_start
+  changed_when: clock_files.changed or 'Started' in clock_start.stderr or 'Created' in clock_start.stderr
+  when: not ansible_check_mode
+
+- name: Verify the HTTP contract on the managed host
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ item }}/healthz"
+    status_code: 200
+  loop: [5000, 8080]
+  when: not ansible_check_mode
