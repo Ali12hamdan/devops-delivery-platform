@@ -1,0 +1,10 @@
+groups:
+  - name: availability
+    rules:
+      - alert: ClockUnavailable
+        expr: up{job=~"go|python"} == 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.job }} metrics have been unreachable for a minute"

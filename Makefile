@@ -27,7 +27,7 @@ smoke: ## Check the live HTTP contract on both ports
 	$(PYTHON) scripts/smoke.py
 
 down: ## Stop the local stack and retain the visit database
-	docker compose down
+	$(STACK) down
 
 .PHONY: terraform
 terraform: ## Format-check, validate and mock-test each provider independently
@@ -41,3 +41,13 @@ terraform: ## Format-check, validate and mock-test each provider independently
 .PHONY: ansible
 ansible: ## Parse the deployment play without connecting to any hosts
 	ansible-playbook -i infra/ansible/inventory/example.ini infra/ansible/site.yml --syntax-check
+
+STACK = docker compose -f compose.yaml -f observability/compose.yaml
+.PHONY: observe
+observe: ## Add Prometheus, Grafana, Loki and Alloy to the clocks
+	$(STACK) up --build --wait --wait-timeout 120
+
+.PHONY: telemetry
+telemetry: ## Test the dashboard, both scrape targets and fresh logs
+	$(STACK) exec -T prometheus promtool check config /etc/prometheus/prometheus.yml
+	$(PYTHON) scripts/check_observability.py

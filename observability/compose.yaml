@@ -1,0 +1,52 @@
+# Merge with the root compose.yaml. Only the two clocks forward logs.
+services:
+  python:
+    depends_on: [alloy]
+    logging:
+      driver: syslog
+      options:
+        syslog-address: udp://127.0.0.1:1514
+        syslog-format: rfc5424micro
+        tag: python
+  go:
+    depends_on: [alloy]
+    logging:
+      driver: syslog
+      options:
+        syslog-address: udp://127.0.0.1:1514
+        syslog-format: rfc5424micro
+        tag: go
+  prometheus:
+    image: prom/prometheus:v3.10.0
+    ports: ["127.0.0.1:9090:9090"]
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/alerts.yml:/etc/prometheus/alerts.yml:ro
+    command: [--config.file=/etc/prometheus/prometheus.yml, --storage.tsdb.retention.time=24h]
+  loki:
+    image: grafana/loki:3.6.3
+    command: [-config.file=/etc/loki/local-config.yaml, -reporting.enabled=false]
+  alloy:
+    image: grafana/alloy:v1.12.2
+    ports: ["127.0.0.1:1514:1514/udp"]
+    command: [run, --disable-reporting, /etc/alloy/config.alloy]
+    depends_on: [loki]
+    volumes:
+      - ./observability/config.alloy:/etc/alloy/config.alloy:ro
+  grafana:
+    image: grafana/grafana:13.4.1
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: [loki, prometheus]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_SECURITY_DISABLE_INITIAL_ADMIN_CREATION: "true"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/clock.json
+    volumes:
+      - ./observability/grafana:/etc/grafana/provisioning:ro
+      - ./observability/clock.json:/etc/grafana/clock.json:ro
