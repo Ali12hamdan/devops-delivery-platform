@@ -1,0 +1,25 @@
+python:
+  image: clock-python:local
+  storage: 1Gi
+go:
+  image: clock-go:local
+  replicas: 1
+  autoscaling:
+    enabled: false
+    maxReplicas: 5
+    cpu: 70
+
+ingress:
+  enabled: false
+  className: nginx
+  python: python.clock.test
+  go: go.clock.test
+
+monitoring:
+  enabled: false
+  labels: {}
+
+vault:
+  enabled: false
+  role: ""
+  path: ""

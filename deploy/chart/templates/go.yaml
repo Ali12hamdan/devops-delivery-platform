@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-go
+spec:
+  {{- if not .Values.go.autoscaling.enabled }}
+  replicas: {{ .Values.go.replicas }}
+  {{- end }}
+  selector:
+    matchLabels: &selector
+      {{- include "clock.labels" . | nindent 6 }}
+      app.kubernetes.io/component: go
+  template:
+    metadata:
+      labels: *selector
+    spec:
+      automountServiceAccountToken: false
+      {{- include "clock.pod" . | nindent 6 }}
+      containers:
+        - name: go
+          image: {{ .Values.go.image | quote }}
+          {{- include "clock.runtime" . | nindent 10 }}
+          ports:
+            - {name: http, containerPort: 8080}
+{{- if .Values.go.autoscaling.enabled }}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ .Release.Name }}-go
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ .Release.Name }}-go
+  minReplicas: {{ .Values.go.replicas }}
+  maxReplicas: {{ .Values.go.autoscaling.maxReplicas }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ .Values.go.autoscaling.cpu }}
+{{- end }}

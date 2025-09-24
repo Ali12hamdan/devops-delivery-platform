@@ -1,0 +1,80 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-python
+data:
+  VISITS_DB: /data/visits.sqlite3
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ .Release.Name }}-python
+automountServiceAccountToken: {{ .Values.vault.enabled }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-peers
+spec:
+  clusterIP: None
+  selector:
+    {{- include "clock.labels" . | nindent 4 }}
+    app.kubernetes.io/component: python
+  ports:
+    - {name: http, port: 5000, targetPort: http}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ .Release.Name }}-python
+spec:
+  # One writer owns this SQLite file. Only the stateless service scales.
+  replicas: 1
+  serviceName: {{ .Release.Name }}-peers
+  selector:
+    matchLabels: &selector
+      {{- include "clock.labels" . | nindent 6 }}
+      app.kubernetes.io/component: python
+  template:
+    metadata:
+      labels: *selector
+      {{- if .Values.vault.enabled }}
+      annotations:
+        vault.hashicorp.com/agent-inject: "true"
+        vault.hashicorp.com/role: {{ required "Set vault.role" .Values.vault.role | quote }}
+        vault.hashicorp.com/agent-inject-secret-demo: {{ required "Set vault.path" .Values.vault.path | quote }}
+      {{- end }}
+    spec:
+      serviceAccountName: {{ .Release.Name }}-python
+      {{- include "clock.pod" . | nindent 6 }}
+      initContainers:
+        - name: check-storage
+          image: {{ .Values.python.image | quote }}
+          command: ["python", "-c", "import tempfile; tempfile.TemporaryFile(dir='/data').close()"]
+          securityContext:
+            {{- include "clock.security" . | nindent 12 }}
+          volumeMounts:
+            - {name: visits, mountPath: /data}
+      containers:
+        - name: python
+          image: {{ .Values.python.image | quote }}
+          {{- include "clock.runtime" . | nindent 10 }}
+          ports:
+            - {name: http, containerPort: 5000}
+          envFrom:
+            - configMapRef:
+                name: {{ .Release.Name }}-python
+          volumeMounts:
+            - {name: visits, mountPath: /data}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: tmp
+          emptyDir: {sizeLimit: 16Mi}
+  volumeClaimTemplates:
+    - metadata:
+        name: visits
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests:
+            storage: {{ .Values.python.storage | quote }}

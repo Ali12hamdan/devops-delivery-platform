@@ -1,0 +1,8 @@
+# Supply images from your own registry for a remote cluster.
+python:
+  storage: 5Gi
+go:
+  replicas: 2
+  autoscaling:
+    enabled: true
+    maxReplicas: 8

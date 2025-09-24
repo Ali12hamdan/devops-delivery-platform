@@ -51,3 +51,16 @@ observe: ## Add Prometheus, Grafana, Loki and Alloy to the clocks
 telemetry: ## Test the dashboard, both scrape targets and fresh logs
 	$(STACK) exec -T prometheus promtool check config /etc/prometheus/prometheus.yml
 	$(PYTHON) scripts/check_observability.py
+
+.PHONY: render chart
+render: ## Export plain Kubernetes manifests without test hooks
+	@mkdir -p build
+	helm template clock deploy/chart --no-hooks > build/clock.yaml
+
+chart: render ## Validate local and production chart profiles
+	helm lint deploy/chart --strict
+	helm lint deploy/chart --strict -f deploy/chart/values-prod.yaml
+	helm template clock deploy/chart -f deploy/chart/values-prod.yaml \
+		--set ingress.enabled=true,vault.enabled=true,vault.role=demo,vault.path=kv/data/demo \
+		> build/production.yaml
+	kubeconform -strict -summary -kubernetes-version 1.35.0 build/clock.yaml build/production.yaml
