@@ -1,0 +1,32 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: moscow-clock
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - list:
+        elements:
+          - environment: dev
+          - environment: prod
+  template:
+    metadata:
+      name: "clock-{{ .environment }}"
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/Ali12hamdan/devops-delivery-platform.git
+        targetRevision: main
+        path: deploy/chart
+        helm:
+          valueFiles:
+            - "values-{{ .environment }}.yaml"
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "clock-{{ .environment }}"
+      syncPolicy:
+        syncOptions: [CreateNamespace=true]
+  syncPolicy:
+    preserveResourcesOnDeletion: true

@@ -64,3 +64,8 @@ chart: render ## Validate local and production chart profiles
 		--set ingress.enabled=true,vault.enabled=true,vault.role=demo,vault.path=kv/data/demo \
 		> build/production.yaml
 	kubeconform -strict -summary -kubernetes-version 1.35.0 build/clock.yaml build/production.yaml
+
+.PHONY: cluster
+cluster: ## Run the Helm test and replace a pod in a disposable kind cluster
+	docker compose build
+	./scripts/cluster.sh

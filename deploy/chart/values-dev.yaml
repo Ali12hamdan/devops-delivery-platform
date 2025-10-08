@@ -1,0 +1,5 @@
+# A small claim for a disposable development cluster.
+python:
+  storage: 256Mi
+go:
+  replicas: 1
