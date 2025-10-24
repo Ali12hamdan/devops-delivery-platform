@@ -69,3 +69,7 @@ chart: render ## Validate local and production chart profiles
 cluster: ## Run the Helm test and replace a pod in a disposable kind cluster
 	docker compose build
 	./scripts/cluster.sh
+
+.PHONY: ipfs
+ipfs: ## Add and retrieve the standalone clock in an offline Kubo container
+	./scripts/ipfs.sh
