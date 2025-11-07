@@ -73,3 +73,7 @@ cluster: ## Run the Helm test and replace a pod in a disposable kind cluster
 .PHONY: ipfs
 ipfs: ## Add and retrieve the standalone clock in an offline Kubo container
 	./scripts/ipfs.sh
+
+.PHONY: traffic
+traffic: ## Send three minutes of sample traffic to the local dashboard
+	$(PYTHON) scripts/traffic.py

@@ -16,6 +16,7 @@
     },
     {
       "id": 2, "type": "stat", "title": "Page views since process start",
+      "fieldConfig": {"defaults": {"color": {"mode": "fixed", "fixedColor": "light-blue"}}},
       "gridPos": {"x": 8, "y": 0, "w": 16, "h": 5},
       "datasource": {"type": "prometheus", "uid": "metrics"},
       "targets": [{"refId": "A", "expr": "app_requests_total", "legendFormat": "{{job}}", "instant": true}]
